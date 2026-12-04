@@ -43,7 +43,7 @@ Decomps, ports of Nintendo, Capcom or other actively marketed brands, and recent
 - Copy `port.json` from an existing port and check it against PortMaster-GUI; don't guess the syntax. `store` is a list of objects (`name`, `gameurl`, `developerurl`), not bare URLs.
 - While the game is sold, fill `store` and make the port work with the version the store sells today. Set `"rtr": true` only when everything needed ships legally in the package.
 - Name exactly one legitimate source for the game data (a store, the original disc, the player's own device) in `port.json`, the README and the testing thread. Never mention abandonware or ROM sites, or leaked builds.
-- Point `gameinfo.xml`'s `path` and `image` at the real `.sh` and image, starting with `./`.
+- In `gameinfo.xml`, set `path` to `./Port Name.sh` and `image` to `./portname/screenshot.png` (or the cover), even though the image sits next to the `.sh`: harbourmaster moves it into the game folder on install.
 - Capture the screenshot from the port running on a device; never generate it or use existing game art.
 - Put one `LICENSE.<component>.txt` per bundled component, including fonts and assets, in a flat `licenses/` folder, taken from the upstream project rather than a packaging layer's copy.
 - Ship real files, no symlinks: one file per library, named after the SONAME the binary requests (`readelf -d`).
@@ -95,8 +95,14 @@ You can't test on devices yourself, so tell your user what is needed. A port tha
 Open it only when every item below passes; if one can't, stop and tell your user why:
 
 - [ ] `shellcheck -S error` passes, and `file` reports no CRLF in `.sh`/`.ini`/`.gptk`
+- [ ] The script keeps the standard header, starts `$GPTOKEYB2`, ends with `pm_finish`, and has no `SDL_VIDEODRIVER`/`SDL_AUDIODRIVER`, `export LD_PRELOAD`, `CFW_NAME`/`DEVICE_NAME` branch or `sudo`
 - [ ] Screenshot (and cover) is 640×480 and under 100 KB
-- [ ] `find portname -type l` prints nothing; every file in `libs.<arch>/` is one `ldd` reports missing
-- [ ] `gameinfo.xml` `path` and `image` point at real files
+- [ ] `find portname -type l` prints nothing
+- [ ] Every file in `libs.<arch>/` is one the binary needs (`readelf -d`), and none is SDL2, a core system lib or a graphics driver
+- [ ] `port.json` `store` is a list of `{name, gameurl, developerurl}` objects, and every `runtime` entry is a key in `runtimes/runtimes.json`
+- [ ] `gameinfo.xml` `path` is `./Port Name.sh` and `image` is `./portname/screenshot.png` (or the cover)
 - [ ] No file over 90 MB, no nested duplicate folders, no `.gitkeep`
 - [ ] The `.sh` and port-dir names are not used by any other port
+- [ ] Tested on AmberELEC, dArkOS, muOS, Knulli and ROCKNIX with Libmali and Panfrost (Adreno optional)
+- [ ] Tested at 640x480 and a higher resolution such as 1280x720 (480x320 and 720x720 optional)
+- [ ] A testing thread is open, and its URL is in the PR
